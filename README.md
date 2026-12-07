@@ -1,392 +1,220 @@
-# 🌲 TreeFormer: Comprehensive Training & Visualization System for Canopy Height Prediction
+# TreeFormer
 
-<img width="1024" height="1536" alt="image" src="https://github.com/user-attachments/assets/a25e6630-c725-4355-91cd-10f0b31884d2" />
+[![CI](https://github.com/BoazGithub/TreeFormer/actions/workflows/ci.yml/badge.svg)](https://github.com/BoazGithub/TreeFormer/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-orange)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Graphical Abstract: Showcasing the Need for Autonomous and Accurate Scalable Novel Model for Forest Multidimensional Information Extraction
+**TreeFormer** estimates canopy height for every pixel of a 0.5 m aerial
+RGB-NIR image. A LiDAR-derived canopy height model (CHM) is used only as the
+training and evaluation label. The network never receives LiDAR at inference
+time, so a trained model can be applied to imagery alone.
 
-![TreeFormer_GraphicalAbstract2_page-0001](https://github.com/user-attachments/assets/31bbce30-1e99-42ef-9a91-a5fcec4b88ba)
+![Graphical abstract of TreeFormer](https://github.com/user-attachments/assets/31bbce30-1e99-42ef-9a91-a5fcec4b88ba)
 
-## 📦 Overview
+## Contents
 
-**TreeFormer** provides a fully automated **training and visualization pipeline** for canopy height estimation using deep learning. It supports **multimodal inputs (RGB, NIR, LiDAR)** and delivers **publication-ready visual outputs**, including feature maps, heatmaps, and canopy height predictions.
+- [Results](#results)
+- [How it works](#how-it-works)
+- [Installation](#installation)
+- [Data](#data)
+- [Quick start](#quick-start)
+- [Command reference](#command-reference)
+- [Outputs](#outputs)
+- [Configuration](#configuration)
+- [Reproducing the paper](#reproducing-the-paper)
+- [Implementation notes](#implementation-notes)
+- [Repository layout](#repository-layout)
+- [Tests](#tests)
+- [Citation](#citation)
+- [License](#license)
 
-## TreeFormer Architecture
+## Results
 
-![TreeFormer4_page-0001](https://github.com/user-attachments/assets/7a58bb19-28c2-49d1-a922-3fb7df194998)
+Scores on the sKwanda3D_V1 benchmark and zero-shot transfer, as reported in
+the manuscript:
 
----
+| Setting | Split | RMSE (m) | R² |
+|---|---|---|---|
+| Urban, in-domain | Southwest Kigali (test) | 3.17 | 0.691 |
+| Rural, unseen during training | Northwest Kigali | | 0.72 |
+| Zero-shot transfer | Brisbane, Australia | | 0.668 |
 
-## Results: Inference on Sparse and Dense Predictions of TreeFormer
+Canopy-mask scores at a 2 m threshold are computed by `evaluate` and reported
+in the manuscript against 15 retrained baselines.
 
-Results demonstrate TreeFormer's performance on both sparse and dense prediction scenarios. The model successfully processed over 54 million pixels in the original dataset and generated over 45 million pixels during inference, reflecting its scalable behavior on unseen data. This performance demonstrates real-world applicability, with the model exhibiting excellent space and computational complexity characteristics suitable for deployment in practical forest management applications, particularly for carbon mapping and forest inventory systems.
+![Sparse and dense predictions from TreeFormer](https://github.com/user-attachments/assets/f2af0126-23eb-41ec-9a1f-579f2e2be4c3)
 
-![TreeFormer_Sparse_and_Dense_predictiveV1_page-0001](https://github.com/user-attachments/assets/f2af0126-23eb-41ec-9a1f-579f2e2be4c3)
+<!--
+Demo GIFs: add them here once recorded from real model outputs, for example
+  ![Training progress](docs/figures/training.gif)
+  ![Prediction sweep over the test tiles](docs/figures/predictions.gif)
+Save them under docs/figures/ and commit them with the README.
+-->
 
-## 🎯 Key Features: Guide for Training TreeFormer from Scratch or Fine-tuning on sKwandaTF-V1 Dataset or Your Own Dataset
+## How it works
 
-- ✅ Complete training system with automatic visualization
-- 🔍 Feature maps from all network layers
-- 🌡️ Heatmap overlays on original imagery
-- 🖼️ High-quality outputs in **TIF @ 300 DPI** (customizable based on your requirements)
-- 🧠 Standalone visualization mode (no retraining needed)
-- 🧩 Highly configurable (paths, layers, DPI, batch size, etc.)
+The model has two streams that run in parallel and are merged before decoding.
 
----
+- **Local stream.** A residual convolutional encoder in the ResNet-34 layout
+  captures crown texture and fine shape.
+- **Global stream.** A context-aware vision transformer splits the patch into
+  16 by 16 tokens and models relationships across the whole patch. A learned
+  gate scores each token, and only the highest-scoring share is kept.
+- **Adaptive Global Context Fusion.** A learned gate decides how much each
+  pixel draws from each stream.
+- **Feature Disparity Boosting.** Repeated attention on regions where features
+  change sharply, such as crown edges and shadows.
+- **Edge-informed height head.** Predicts crown boundaries and uses them to
+  sharpen the decoder features before producing the height map.
 
-## 📂 Package Contents
+![TreeFormer architecture](https://github.com/user-attachments/assets/7a58bb19-28c2-49d1-a922-3fb7df194998)
 
-| File | Description |
-|------|--------------|
-| `enhanced_training_with_visualizations.py` | Full training pipeline with real-time visualizations |
-| `standalone_visualization.py` | Visualization only (no training required) |
-| `USAGE_GUIDE.md` | Full setup & configuration documentation |
-| `QUICK_REFERENCE.txt` | Quick start & command cheat sheet |
-| `EXACT_MAPPING_GUIDE.txt` | Maps your visualization requests to output layers |
-| `DELIVERY_SUMMARY.txt` | Overview of the complete package |
-| `README.md` | Master index (this file) |
+Training minimises three terms: a masked height error, a boundary loss, and an
+auxiliary height loss on each decoder level.
 
----
+## Installation
 
-## 🚀 Quick Start
-
-### Step 1: Read Documentation
-| User Type | Start With |
-|------------|-------------|
-| 🔴 New Users | `DELIVERY_SUMMARY.txt` → `USAGE_GUIDE.md` |
-| 🟡 Quick Start | `QUICK_REFERENCE.txt` |
-| 🟢 Custom Examples | `EXACT_MAPPING_GUIDE.txt` |
-
----
-
-### Step 2: Configure
-
-Edit lines 71–72 in `enhanced_training_with_visualizations.py`:
-
-```python
-TILES_DIR = r"YOUR_PATH\tiles_quality_filtered"
-OUTPUT_DIR = r"YOUR_PATH\training_results"
-```
-
----
-
-╔═══════════════════════════════════════════════════════════════════════════════╗
-║                                                                               ║
-║           TREEFORMER: TRAINING & VISUALIZATION SYSTEM                         ║
-║            FOR CANOPY HEIGHT PREDICTION MODELS                                ║
-║                                                                               ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
-
-## 🎯 What You Get
-═══════════════════════════════════════════════════════════════════════════════
-
-✅ Complete end-to-end training and visualization system  
-✅ Automatic generation of feature maps from all layers  
-✅ Heatmap overlays aligned with original images  
-✅ Images, masks, and predictions saved in TIF @ 300 DPI  
-✅ Organized folder hierarchy for publication-ready outputs  
-✅ Both training and standalone visualization modes  
-✅ Designed for research and scientific reproducibility  
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 📂 Files Included
-───────────────────────────────────────────────────────────────────────────────
-
-### 1️⃣ enhanced_training_with_visualizations.py [35 KB]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 Full training pipeline with visualization module  
-🔹 **Outputs:**
-   • Trained models (best_model.pth, final_model.pth)
-   • Metrics, loss curves, and configuration files
-   • Automatic visualization exports
-🔹 **Run:**
-   ```bash
-   python enhanced_training_with_visualizations.py
-   ```
-🔹 **Configurable parameters:**
-   • Dataset and output directories
-   • Batch size, learning rate, epochs
-   • Number of samples for visualization
-   • DPI for TIF exports
-
-### 2️⃣ standalone_visualization.py [17 KB]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 Generates all visualizations from an existing model  
-🔹 **Outputs:**
-   • Full visualization set (feature maps, heatmaps, predictions)
-   • No retraining required  
-🔹 **Run:**
-   ```bash
-   python standalone_visualization.py
-   ```
-🔹 **Configurable:**
-   • MODEL_PATH, DATA_DIR, OUTPUT_DIR, NUM_SAMPLES, DPI
-
-### 3️⃣ USAGE_GUIDE.md [10 KB]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 Comprehensive setup and configuration instructions  
-🔹 Includes installation, configuration, output interpretation, troubleshooting, and best practices  
-📍 **Start here for detailed help**
-
-### 4️⃣ QUICK_REFERENCE.txt [20 KB]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 Quick start commands and configuration summary  
-🔹 Output structure diagram  
-🔹 Common troubleshooting and layer mapping  
-
-### 5️⃣ EXACT_MAPPING_GUIDE.txt [25 KB]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 Layer-by-layer mapping between model internals and visualizations  
-🔹 Explains file naming and structure of feature maps  
-
-### 6️⃣ DELIVERY_SUMMARY.txt [17 KB]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 High-level summary of what the package delivers  
-🔹 Overview of included files, outputs, and main workflows  
-
-### 7️⃣ README.md (this file)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔹 Master index and quick navigation for all package components  
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 🚀 Quick Start (3 Steps)
-───────────────────────────────────────────────────────────────────────────────
-
-### Step 1. Read Documentation
-┌──────────────────────────────────────────────────────────────┐
-│ 🟢 New users:   DELIVERY_SUMMARY.txt → USAGE_GUIDE.md       │
-│ 🟡 Quick start:  QUICK_REFERENCE.txt                        │
-│ 🔵 Custom view:  EXACT_MAPPING_GUIDE.txt                    │
-└──────────────────────────────────────────────────────────────┘
-
-### Step 2. Configure Paths
-Edit in `enhanced_training_with_visualizations.py`:
-```python
-TILES_DIR  = r"YOUR_PATH/tiles_quality_filtered"
-OUTPUT_DIR = r"YOUR_PATH/training_results"
-```
-
-### Step 3. Run
 ```bash
-python enhanced_training_with_visualizations.py
+git clone https://github.com/BoazGithub/TreeFormer.git
+cd TreeFormer
+pip install -e ".[dev]"
 ```
 
-All visualizations will be generated automatically 🎉
+Requirements: Python 3.10 or newer, PyTorch 2.3 or newer, and NumPy. A CUDA GPU
+is recommended for full-size 512 by 512 patches; CPU works for the synthetic
+demo and the tests.
 
-───────────────────────────────────────────────────────────────────────────────
+## Data
 
-## 📊 Output Structure
-───────────────────────────────────────────────────────────────────────────────
+Two releases of the data are available:
+
+- Training dataset: <https://drive.google.com/drive/folders/16GWFKszvQOwDsYH3xZ9o-UtpNQvBm3?usp=drive_link>
+- Raw dataset: <https://drive.google.com/drive/folders/1RpF7dNi3lO_p2NjZoU0SjSrvdUZb9?usp=drive_link>
+
+Place the training release in the layout below:
 
 ```
-training_results/
-│
-├── Models/
-│   ├── best_model.pth
-│   └── final_model.pth
-│
-├── Metrics/
-│   ├── training_history.csv
-│   ├── training_history.png
-│   └── config.json
-│
-└── visualizations/
-    ├── 1_original_images/        [TIF @ 300 DPI]
-    ├── 2_ground_truth_masks/     [TIF @ 300 DPI]
-    ├── 3_predictions/            [TIF @ 300 DPI]
-    ├── 4_feature_maps/           [14 feature maps per sample]
-    ├── 5_heatmaps/               [8 overlays per sample, PNG + TIF]
-    ├── 6_comparisons/            [Side-by-side visual analyses]
-    └── README.txt
+data/sKwanda3D_V1/
+    train/images/*.npy    (4, H, W) float32: red, green, blue, near-infrared
+    train/chm/*.npy       (H, W) float32: canopy height in metres
+    val/images/, val/chm/
+    test/images/, test/chm/
 ```
 
-───────────────────────────────────────────────────────────────────────────────
+Image and height files share a file name. A height value that is NaN or
+negative counts as "no label", and those pixels are ignored by the loss and by
+every metric.
 
-## ✅ Requirements Fulfilled
-───────────────────────────────────────────────────────────────────────────────
+## Quick start
 
-✓ Save feature maps/activations → `4_feature_maps/`  
-✓ Save heatmaps with original images → `5_heatmaps/`  
-✓ Save images, masks, and predictions in TIF @ 300 DPI  
-✓ Choose images from dataset automatically  
-✓ Organized folder structure and auto-generated README  
+Check the whole pipeline on random data first:
 
-───────────────────────────────────────────────────────────────────────────────
-
-## ⚙️ System Requirements
-───────────────────────────────────────────────────────────────────────────────
-
-### Required:
-- Python 3.8.11+
-- PyTorch (CUDA recommended)
-- OpenCV, Pillow, Matplotlib, NumPy, Pandas
-- tqdm, scikit-learn, seaborn
-
-### Installation:
 ```bash
-pip install torch torchvision opencv-python pillow matplotlib pandas tqdm scikit-learn seaborn
+python -m treeformer.cli make-synthetic --root data/demo --size 64
+python -m treeformer.cli init-config --out configs/default.json
+python -m treeformer.cli train --config configs/default.json --root data/demo --out runs/demo --epochs 2
+python -m treeformer.cli evaluate --checkpoint runs/demo/best.pt --split test --root data/demo
 ```
 
-### Recommended:
-- NVIDIA GPU with CUDA  
-- ≥64 GB RAM (154 GB recommended for full data engineering pipeline from point clouds to training)
-- ≥200 GB free disk space  
+Train on the benchmark and export predictions:
 
-───────────────────────────────────────────────────────────────────────────────
-
-## 🎨 Key Features Summary
-───────────────────────────────────────────────────────────────────────────────
-
-### 🔥 Automatic Everything
-- End-to-end visualization generation
-- Automatic directory + README creation
-- No manual steps needed
-
-### 🎨 Visualization Depth
-- 14 feature map layers
-- 8 heatmap overlay layers
-- Side-by-side analysis panels
-- Pixel-level comparison plots
-
-### ⚡ Performance
-- GPU acceleration
-- Memory-optimized pipeline
-- Early stopping + progress tracking
-
-### 🔧 Configurability
-- Adjustable DPI
-- Flexible sample counts
-- Customizable colormaps
-- Selective layer visualization
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 🐛 Troubleshooting
-───────────────────────────────────────────────────────────────────────────────
-
-| Problem | Solution |
-|---------|----------|
-| Documentation missing | All files are in the root directory |
-| Not sure where to start | Read DELIVERY_SUMMARY.txt first |
-| Want specific examples | Read EXACT_MAPPING_GUIDE.txt |
-| Need quick help | Open QUICK_REFERENCE.txt |
-| Runtime errors | Check USAGE_GUIDE.md → Troubleshooting section |
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 📞 Support Resources
-───────────────────────────────────────────────────────────────────────────────
-
-### Documentation Hierarchy:
-- **README.md** (this file) → Navigation  
-- **DELIVERY_SUMMARY.txt** → Overview  
-- **EXACT_MAPPING_GUIDE.txt** → Visualization mapping  
-- **USAGE_GUIDE.md** → Full setup guide  
-- **QUICK_REFERENCE.txt** → Commands and quick help  
-
-All scripts include inline comments for guidance.
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 🎓 Learning Path
-───────────────────────────────────────────────────────────────────────────────
-
-### Beginner:
-1. Read DELIVERY_SUMMARY.txt  
-2. Follow USAGE_GUIDE.md step-by-step  
-3. Train with small sample count (SAVE_SAMPLE_COUNT=5)  
-4. Examine results  
-
-### Intermediate:
-1. Review EXACT_MAPPING_GUIDE.txt  
-2. Adjust CONFIG and visualization layers  
-3. Use standalone_visualization.py  
-
-### Advanced:
-1. Customize color scales  
-2. Add new visualization modules  
-3. Integrate with other pipelines  
-
-───────────────────────────────────────────────────────────────────────────────
-
-## ✨ Bonus Features
-───────────────────────────────────────────────────────────────────────────────
-
-✓ Dual training + standalone visualization modes  
-✓ Automatic feature extraction (no manual hooks)  
-✓ Smart color scaling for heatmaps  
-✓ Memory-efficient batch handling  
-✓ Comprehensive error analysis  
-✓ Professional-quality outputs  
-✓ Detailed logs and progress tracking  
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 📎 Data Links
-───────────────────────────────────────────────────────────────────────────────
-
-**Training Dataset:**  
-https://drive.google.com/drive/folders/16GWFKszvQOwDsYH3xZ9o-UtpNQvBm3?usp=drive_link
-
-**Raw Dataset:**  
-https://drive.google.com/drive/folders/1RpF7dNi3lO_p2NjZoU0SjSrvdUZb9?usp=drive_link
-
-**TreeFormer GitHub Repository:**  
-https://github.com/BoazGithub/TreeFormer
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 📄 File Summary
-───────────────────────────────────────────────────────────────────────────────
-
-| File | Size | Purpose |
-|------|------|---------|
-| enhanced_training_with_visualizations.py | 35 KB | Training + visualization |
-| standalone_visualization.py | 17 KB | Visualization-only mode |
-| USAGE_GUIDE.md | 10 KB | Detailed setup guide |
-| QUICK_REFERENCE.txt | 20 KB | Command summary |
-| EXACT_MAPPING_GUIDE.txt | 25 KB | Layer/visualization mapping |
-| DELIVERY_SUMMARY.txt | 17 KB | Overview of system |
-| README.md (this file) | - | Master index |
-
-**Total package size:** ~124 KB (scripts + docs)  
-**Expected output size:** ~1–5 GB (depending on dataset)
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 🎉 You're Ready!
-───────────────────────────────────────────────────────────────────────────────
-
-Everything you need is included:
-✅ Scripts for training and visualization  
-✅ Full documentation  
-✅ Quick reference cards  
-✅ Output mappings  
-✅ Troubleshooting guides  
-
-### Next Steps:
-1️⃣ Read DELIVERY_SUMMARY.txt  
-2️⃣ Configure your paths  
-3️⃣ Run training  
-4️⃣ Enjoy your visualizations 🚀
-
-───────────────────────────────────────────────────────────────────────────────
-
-## 📝 Citation
-
-If you use TreeFormer in your research, please cite:
-
-```bibtex
-@article{mwubahimana2025treeformer,
-  title={TreeFormer: Cross-Scalable Representational Canopy Height Mapping from Remote Sensing Multi-modalities},
-  author={Mwubahimana, Boaz and Jianguo, Yan and Miao, Dingruibo and others},
-  journal={[Journal to be announced]},
-  year={2025}
-}
+```bash
+python -m treeformer.cli train --config configs/default.json --root data/sKwanda3D_V1 --out runs/sKwanda
+python -m treeformer.cli evaluate --checkpoint runs/sKwanda/best.pt --split test --root data/sKwanda3D_V1 --save-predictions
 ```
 
-───────────────────────────────────────────────────────────────────────────────
-© 2025 Boaz Mwubahimana — TreeFormer Project  
-Deep Learning for Canopy Height Prediction and Forest Analytics
-───────────────────────────────────────────────────────────────────────────────
+## Command reference
+
+| Command | Purpose | Main options |
+|---|---|---|
+| `init-config` | Write the default configuration | `--out` |
+| `make-synthetic` | Create random patches with the benchmark layout | `--root`, `--size`, `--n-train`, `--n-val`, `--n-test`, `--seed` |
+| `train` | Train and checkpoint each epoch | `--config`, `--root`, `--out`, `--epochs` |
+| `evaluate` | Score a checkpoint on one split | `--checkpoint`, `--split`, `--root`, `--save-predictions` |
+
+Run `python -m treeformer.cli <command> --help` for the full list.
+
+## Outputs
+
+Each run folder contains:
+
+- `config.json`: the exact settings used.
+- `history.json`: per-epoch training loss, learning rate, and validation metrics.
+- `last.pt` and `best.pt`: checkpoints. `best.pt` holds the lowest validation RMSE.
+- `metrics_<split>.json`: regression (RMSE, MAE, R²) and canopy-mask (precision,
+  recall, F1, IoU, mIoU) scores from `evaluate`.
+- `predictions_<split>/*.npy`: one height map per patch, when `--save-predictions` is given.
+
+## Configuration
+
+`configs/default.json` is written by `init-config`. It has four sections:
+
+- `data`: root folder, batch size, workers, and the two label thresholds (2 m).
+- `model`: network widths, ViT width and depth, gating ratio, and module settings.
+- `loss`: weights of the height, edge, and auxiliary losses.
+- `train`: epochs, learning rate, weight decay, gradient clipping, mixed precision,
+  seed, and output folder.
+
+Any setting can be changed in the JSON file. The checkpoint stores the
+configuration it was trained with, so `evaluate` uses the same model settings.
+
+## Reproducing the paper
+
+Use `configs/default.json` with the sKwanda3D_V1 splits and seed 42. Some
+settings are not stated in the manuscript and are set to defaults that should
+be checked against the original runs: learning rate, weight decay, ViT width and
+depth, FDBM iterations, and auxiliary-loss weights.
+
+## Implementation notes
+
+These choices differ from the manuscript and are listed so that results can be
+interpreted correctly:
+
+- Augmentation uses horizontal and vertical flips, 90-degree rotations, and
+  brightness, contrast, and noise changes. Arbitrary rotations, scaling, and
+  gamma correction are not implemented.
+- Edge labels mark height jumps above the threshold between neighbouring pixels.
+  This replaces the Canny detector.
+- The local stream uses stages 1 to 3 of the ResNet-34 layout, so its output
+  stride is 16 and matches the transformer tokens.
+- Sparse gating keeps the highest-scoring share of tokens and scales them by
+  their gate values.
+
+## Repository layout
+
+```
+treeformer/
+    config.py        settings as dataclasses, loadable from JSON
+    data/            dataset, channel statistics, synthetic demo data
+    models/          encoder, context-aware ViT, fusion, disparity, edge head
+    losses.py        height, edge, and auxiliary losses
+    metrics.py       regression and canopy-mask metrics
+    engine.py        training loop, validation, prediction export
+    cli.py           command-line interface
+tests/               unit and end-to-end tests
+configs/             default configuration
+.github/workflows/   continuous integration
+```
+
+## Tests
+
+```bash
+pytest
+```
+
+The tests cover output shapes, the input-size rule, gradient flow, metric
+values, dataset items, and an end-to-end run from synthetic data through
+training and evaluation. They run on CPU.
+
+## Citation
+
+If you use TreeFormer, please cite the paper. A citation entry is in
+[`CITATION.cff`](CITATION.cff). The reference is:
+
+Mwubahimana, B. et al. TreeFormer: Cross-Structural Representation Learning for
+LiDAR-Supervised Canopy Height Estimation. *Journal of Remote Sensing* (under review).
+
+## License
+
+Released under the [MIT License](LICENSE).
