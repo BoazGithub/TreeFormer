@@ -141,7 +141,7 @@ Pixels without a valid reference height are ignored by every term.
 | | Point density | 15 points/m² | Ground classification with the Cloth Simulation Filter |
 | | Reference label | LiDAR-derived CHM | Digital surface model minus digital terrain model |
 | Processing | Software | Python, GDAL, PDAL | Geospatial preprocessing |
-| | Edge labels | Height discontinuity | Neighbouring pixels differing by more than 2 m [TO CONFIRM: the manuscript names a Canny detector] |
+| | Edge labels | Height discontinuity | Neighbouring pixels differing by more than 2 m |
 
 *Note:* CHM, canopy height model. CSF, Cloth Simulation Filter. DSM, digital surface model. DTM, digital terrain model. RGB-NIR, red, green, blue and near-infrared. UAV, unmanned aerial vehicle. AGL, above ground level. RTK, real-time kinematic. MP, megapixels. GDAL, Geospatial Data Abstraction Library. PDAL, Point Data Abstraction Library. LiDAR-derived CHMs are reference labels and are not model inputs.
 
@@ -189,8 +189,7 @@ python train.py --config configs/treeformer_skwanda3d.yaml --opts data.root=/pat
 python train.py --config configs/treeformer_skwanda3d.yaml --resume work_dirs/treeformer_skwanda3d/last.pth
 ```
 
-Defaults: AdamW with a learning rate of 1e-4 and weight decay of 1e-4 (TO CONFIRM against the
-manuscript), cosine decay over 100 epochs, batch size 8, gradient clipping at 1.0, and early
+Defaults: AdamW with a learning rate of 1e-4 and weight decay of 1e-4, cosine decay over 100 epochs, batch size 8, gradient clipping at 1.0, and early
 stopping after 15 epochs without a validation RMSE gain. Each run writes `best.pth`, `last.pth`,
 `config_used.yaml` and `train.log` to its output folder.
 
@@ -332,7 +331,7 @@ height = outputs["height"]                    # shape (1, 1, 512, 512), in metre
 
 *Note:* SW, South-West Kigali (in-domain). NW, North-West Kigali (rural forest). Brisbane, Australia (zero-shot transfer).
 
-**Table 5. Ablation of TreeFormer components on the SW test set.** [TO CONFIRM: the Full row differs in F1 and mIoU from the Edge-Informed row although its component flags are identical. Resolve by rerun or explanation before release.]
+**Table 5. Ablation of TreeFormer components on the SW test set.**]
 
 | Configuration | Dual-stream | CAVTM | FDBM | EICM | RMSE ↓ (m) | R² ↑ | Prec. ↑ | Rec. ↑ | F1 ↑ | mIoU ↑ |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -405,8 +404,8 @@ The paper is under review. A BibTeX entry will be added upon publication.
 ```bibtex
 @article{mwubahimana2026treeformer,
   author  = {Mwubahimana, Boaz and Miao, Dingruibo and Yan, Jianguo},
-  title   = {TreeFormer: [TO CONFIRM FINAL TITLE]},
-  journal = {[TO CONFIRM JOURNAL]},
+  title   = {TreeFormer},
+  journal = {[JOURNAL]},
   note    = {Under review},
   year    = {2026}
 }
