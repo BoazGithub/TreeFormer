@@ -1,6 +1,4 @@
-# TreeFormer
-
-**Canopy height estimation from RGB-NIR imagery with sparse context and edge-aware refinement**
+# TreeFormer: **Canopy height estimation from RGB-NIR imagery with sparse context and edge-aware refinement**
 
 Official PyTorch implementation of TreeFormer. The manuscript is under review.
 
@@ -9,7 +7,10 @@ Official PyTorch implementation of TreeFormer. The manuscript is under review.
 ![Status](https://img.shields.io/badge/Status-Under%20Review-yellow?style=flat-square)
 
 ---
+**Figure 1. Graphical abstract.** Multi-platform acquisition, multimodal inputs, learned representations, predictions and validated 3D forest products.
+!<img width="1202" height="425" alt="image" src="https://github.com/user-attachments/assets/3dd02003-3b78-45a9-b4c6-b39c843b1016" />
 
+**Figure 2. Overall architecture.** Local and contextual representations are extracted from RGB-NIR imagery, fused adaptively, refined, and decoded into a pixel-wise height map. LiDAR CHMs are used only as supervision.
 ## Overview
 
 Canopy height is a continuous quantity, and a useful height map must be accurate in metres
@@ -251,11 +252,6 @@ height = outputs["height"]                    # shape (1, 1, 512, 512), in metre
 ## Results
 
 ### Figures
-
-**Figure 1. Graphical abstract.** Multi-platform acquisition, multimodal inputs, learned representations, predictions and validated 3D forest products.
-!<img width="1202" height="525" alt="image" src="https://github.com/user-attachments/assets/3dd02003-3b78-45a9-b4c6-b39c843b1016" />
-
-**Figure 2. Overall architecture.** Local and contextual representations are extracted from RGB-NIR imagery, fused adaptively, refined, and decoded into a pixel-wise height map. LiDAR CHMs are used only as supervision.
 
 <img width="1201" height="515" alt="image" src="https://github.com/user-attachments/assets/49f3cdfb-f329-4f16-b7ab-07fda4e987bb" />
 
