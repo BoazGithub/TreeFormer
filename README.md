@@ -283,7 +283,7 @@ height = outputs["height"]                    # shape (1, 1, 512, 512), in metre
 
 ### Tables
 
-**Table 2. Computational complexity** of TreeFormer and baselines, measured on one NVIDIA RTX 6000 Ada GPU with 512 × 512 patches and batch size 8. The strongest baseline is underlined in the manuscript and is marked with * here.
+**Table 2. Computational complexity** of TreeFormer and baselines, measured on one NVIDIA RTX 6000 Ada GPU with 512 × 512 patches and batch size 8.
 
 | Architecture | Params (M) | FLOPs (G) | Training (h) | Inference (ms) | Memory (GB) |
 |---|---|---|---|---|---|
@@ -391,7 +391,7 @@ TreeFormer/
   position grid is interpolated.
 - **Augmentation.** Training samples receive random mirrors, rotations within ±15°, and scaling between 0.8 and 1.2,
   applied identically to the image, height map and validity mask. Brightness, contrast, gamma and noise changes
-  touch only the image bands. Raw bands are divided by `data.reflectance_scale` before use. The manuscript names
+  touch only the image bands. Raw bands are divided by `data.reflectance_scale` before use. 
   Albumentations; this code uses torchvision equivalents instead.
 - **Predictions.** Height predictions are clipped at zero before scoring and before writing outputs.
 
