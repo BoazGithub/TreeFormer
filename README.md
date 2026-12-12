@@ -38,7 +38,7 @@ a **feature disparity booster** that emphasises sharp changes in the response, a
 ---
 
 ## Architecture
-<img width="1201" height="435" alt="image" src="https://github.com/user-attachments/assets/49f3cdfb-f329-4f16-b7ab-07fda4e987bb" />
+<img width="1201" height="405" alt="image" src="https://github.com/user-attachments/assets/49f3cdfb-f329-4f16-b7ab-07fda4e987bb" />
 
 ```mermaid
 graph TB
