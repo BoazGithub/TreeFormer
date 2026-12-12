@@ -20,10 +20,6 @@ transformer, the **context stream**, reasons about the wider scene. An adaptive 
 module blends the two, and two refinement modules sharpen the result:
 a **feature disparity booster** that emphasises sharp changes in the response, and an
 **edge-informed head** that predicts crown borders and uses them to refine the final features.
-
-LiDAR canopy height models (CHM) are used only as supervision and as the reference for
-evaluation. They are not an input to the network.
-
 ---
 
 ## Key Features
