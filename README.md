@@ -253,7 +253,7 @@ height = outputs["height"]                    # shape (1, 1, 512, 512), in metre
 ### Figures
 **Figure 3. Modules of TreeFormer.** (A) Dual-stream encoder. (B) Context-aware ViT module with sparse selective gating. (C) Feature Disparity Boosting Module. (D) Edge-Informed Canopy Height Module.
 
-<img width="1083" height="532" alt="image" src="https://github.com/user-attachments/assets/79234dd0-c120-43f2-bc9f-64d43f43e5bf" />
+<img width="1083" height="652" alt="image" src="https://github.com/user-attachments/assets/79234dd0-c120-43f2-bc9f-64d43f43e5bf" />
 
 
 **Figure 4. Study data.** (A) Study area with aerial imagery and reference canopy height products. (B) Multimodal characterization of sKwanda3D_V1.
