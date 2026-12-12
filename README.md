@@ -210,8 +210,6 @@ Each module is switched off with a command-line override:
 | Without edge-informed head | `model.use_eicm=false` |
 | Full model | (default configuration) |
 
-The mapping between these flags and the manuscript's ablation rows is to be confirmed before release.
-
 ---
 
 ## Evaluation
@@ -476,5 +474,5 @@ Questions and bug reports: please open an [issue](https://github.com/BoazGithub/
 
 ## License
 
-[TO CONFIRM licence terms.] Until a licence file is added, the code is released for non-commercial
+Until a licence file is added, the code is released for non-commercial
 research use. For commercial applications, please contact the corresponding authors.
