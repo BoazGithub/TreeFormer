@@ -251,51 +251,36 @@ height = outputs["height"]                    # shape (1, 1, 512, 512), in metre
 
 ## Results
 
-All numbers below are those reported in the manuscript. Retrained numbers may differ with
-hardware, data version and random seed. Figures are exported from the manuscript with
-`tools/export_figures.py` into `docs/figures/`.
-
 ### Figures
 
 **Figure 1. Graphical abstract.** Multi-platform acquisition, multimodal inputs, learned representations, predictions and validated 3D forest products.
-
-![Figure 1: graphical abstract](docs/figures/fig01_graphical_abstract.png)
+!<img width="1202" height="525" alt="image" src="https://github.com/user-attachments/assets/3dd02003-3b78-45a9-b4c6-b39c843b1016" />
 
 **Figure 2. Overall architecture.** Local and contextual representations are extracted from RGB-NIR imagery, fused adaptively, refined, and decoded into a pixel-wise height map. LiDAR CHMs are used only as supervision.
 
-![Figure 2: architecture](docs/figures/fig02_architecture.png)
+<img width="1201" height="515" alt="image" src="https://github.com/user-attachments/assets/49f3cdfb-f329-4f16-b7ab-07fda4e987bb" />
 
 **Figure 3. Modules of TreeFormer.** (A) Dual-stream encoder. (B) Context-aware ViT module with sparse selective gating. (C) Feature Disparity Boosting Module. (D) Edge-Informed Canopy Height Module.
 
-![Figure 3: modules](docs/figures/fig03_modules.png)
+<img width="1083" height="532" alt="image" src="https://github.com/user-attachments/assets/79234dd0-c120-43f2-bc9f-64d43f43e5bf" />
+
 
 **Figure 4. Study data.** (A) Study area with aerial imagery and reference canopy height products. (B) Multimodal characterization of sKwanda3D_V1.
 
-![Figure 4: study data](docs/figures/fig04_study_data.png)
+<img width="680" height="453" alt="image" src="https://github.com/user-attachments/assets/b0372b4b-e795-4a8e-a8fb-af7d6457d3fe" />
+
 
 **Figure 5. Prediction progression** on South-West Kigali (A) and Brisbane (B): input imagery, reference CHM, feature maps and high off-ground feature response.
 
-![Figure 5: prediction progression](docs/figures/fig05_prediction_progress.png)
-
-**Figure 6. Training and uncertainty analysis** on the South-West dataset. (A) Training dynamics over 100 epochs. (B) Loss and MAE with confidence bands. (C) Correlation matrix, metric evolution and loss landscape. (D) Metric distributions across early, middle and late training.
-
-![Figure 6: training dynamics](docs/figures/fig06_training_dynamics.png)
-
-**Figure 7. Cross-dataset performance, error analysis and efficiency.** (A) RMSE, R² and F1 across datasets. (B) Predicted versus true height. (C) Parameters and FLOPs versus accuracy. (D) Canopy height histograms and CDFs. (E, F) Feature maps for South-West Kigali and Brisbane.
-
-![Figure 7: cross-dataset analysis](docs/figures/fig07_cross_dataset.png)
-
-**Figure 8. Predictions across canopy densities.** South-West and North-West Kigali at dense and sparse canopy, Sentinel-2 context with large-area mapping, and large-patch prediction with zoomed detail.
-
-![Figure 8: sparse and dense predictions](docs/figures/fig08_sparse_dense.png)
+<img width="881" height="509" alt="image" src="https://github.com/user-attachments/assets/1150173d-5a34-4f52-9e93-5a95184d7afb" />
 
 **Figure 9. Predictions on North-West Kigali and across the study region.** (A) Baseline feature extractors (a–i) and TreeFormer (j) on North-West Kigali. (B) Large-area inference compared with other models.
 
-![Figure 9: North-West baselines and large-area inference](docs/figures/fig09_northwest_baselines.png)
+<img width="1227" height="606" alt="image" src="https://github.com/user-attachments/assets/d772cc60-0ca8-4763-9aa3-c95c8180d0b1" />
 
 **Figure 10. Ablation studies on the South-West dataset.** (A) RMSE, F1 and mIoU when individual components are removed. (B) Semantic levels and high-canopy segments predicted by the full model. (C) Polar multi-metric views.
 
-![Figure 10: ablation](docs/figures/fig10_ablation.png)
+<img width="881" height="463" alt="image" src="https://github.com/user-attachments/assets/ebc18ba5-5475-4020-8eaa-ecc14a4de975" />
 
 ### Tables
 
@@ -322,28 +307,7 @@ hardware, data version and random seed. Figures are exported from the manuscript
 
 *Note:* Params, model parameters in millions. FLOPs, floating-point operations in giga-operations per patch. Training, total training time in hours. Inference, time per patch in milliseconds. Memory, peak GPU memory in gigabytes.
 
-**Table 3. Quantitative comparison on the South-West (SW) test set** (n = 13,200 patches). Mean ± standard deviation. Best result in bold; strongest baseline marked with *.
 
-| Method | Params (M) | RMSE ↓ (m) | R² ↑ | MAE ↓ (m) | F1 ↑ | mIoU ↑ |
-|---|---|---|---|---|---|---|
-| Turubanova et al. (2023) | 31.4 | 3.69 ± 0.19 | 0.582 ± 0.012 | 3.35 ± 0.17 | 0.750 ± 0.014 | 0.570 ± 0.013 |
-| Tolan et al. (2024) | 29.5 | 3.68 ± 0.17 | 0.583 ± 0.011 | 3.34 ± 0.15 | 0.476 ± 0.015 | 0.459 ± 0.012 |
-| Pauls et al. (2025) | 41.3 | 3.67 ± 0.16 | 0.585 ± 0.010 | 3.33 ± 0.14 | 0.760 ± 0.013 | 0.461 ± 0.010 |
-| Potapov et al. (2021) | 93.2 | 3.66 ± 0.15 | 0.587 ± 0.011 | 3.32 ± 0.12 | 0.378 ± 0.012 | 0.462 ± 0.011 |
-| Lang et al. (2022) | 27.2 | 3.65 ± 0.12 | 0.589 ± 0.009 | 3.26 ± 0.09 | 0.579 ± 0.010 | 0.363 ± 0.008 |
-| Liu et al. (2023) | 42.6 | 3.40 ± 0.09 | 0.645 ± 0.007 | 3.06 ± 0.09 | 0.685 ± 0.008 | 0.538 ± 0.006 |
-| ViT Attention (ViT-inspired) | 86.1 | 3.60 ± 0.13 | 0.601 ± 0.010 | 3.38 ± 0.12 | 0.602 ± 0.011 | 0.472 ± 0.009 |
-| RMF (ResNet-inspired) | 45.8 | 3.54 ± 0.10 | 0.615 ± 0.009 | 3.29 ± 0.08 | 0.625 ± 0.010 | 0.488 ± 0.008 |
-| DFP (DenseNet-inspired) | 67.3 | 3.49 ± 0.10 | 0.624 ± 0.008 | 3.20 ± 0.09 | 0.641 ± 0.009 | 0.502 ± 0.007 |
-| SAFM (Transformer-inspired) | 58.9 | 3.57 ± 0.12 | 0.608 ± 0.009 | 3.35 ± 0.11 | 0.614 ± 0.010 | 0.481 ± 0.008 |
-| Capsule | 72.4 | 3.62 ± 0.13 | 0.597 ± 0.010 | 3.44 ± 0.12 | 0.595 ± 0.011 | 0.466 ± 0.009 |
-| NAS-inspired | 38.7 | 3.46 ± 0.10 | 0.632 ± 0.008 | 3.17 ± 0.08 | 0.658 ± 0.009 | 0.515 ± 0.007 |
-| FPN-inspired | 49.2 | 3.43 ± 0.10 | 0.638 ± 0.008 | 3.14 ± 0.08 | 0.672 ± 0.009 | 0.527 ± 0.007 |
-| Swin Transformer Windows * | 53.1 | 3.33 ± 0.09 | 0.658 ± 0.007 | 3.02 ± 0.09 | 0.702 ± 0.008 | 0.552 ± 0.006 |
-| ConvNeXt | 48.9 | 3.36 ± 0.09 | 0.652 ± 0.007 | 3.05 ± 0.09 | 0.695 ± 0.008 | 0.545 ± 0.006 |
-| **TreeFormer (ours)** | **52.8** | **3.17 ± 0.09** | **0.691 ± 0.008** | **2.87 ± 0.06** | **0.790 ± 0.007** | **0.640 ± 0.006** |
-
-*Note:* RMSE, root mean square error in metres. R², coefficient of determination. MAE, mean absolute error in metres. F1, F1 score on canopy masks thresholded at 2 m. mIoU, mean intersection over union of canopy and non-canopy masks.
 
 **Table 4. Comparison across all test datasets.** Mean ± standard deviation. Best result in bold; strongest baseline marked with *.
 
@@ -451,8 +415,7 @@ The paper is under review. A BibTeX entry will be added upon publication.
 ---
 
 ## Acknowledgments
-
-[TO CONFIRM: funding agencies and grant numbers.] We acknowledge the State Key Laboratory of
+We acknowledge the State Key Laboratory of
 Information Engineering in Surveying, Mapping and Remote Sensing (LIESMARS), Wuhan University,
 for computing and research support.
 
