@@ -31,8 +31,7 @@ time, so a trained model can be applied to imagery alone.
 
 ## Results
 
-Scores on the sKwanda3D_V1 benchmark and zero-shot transfer, as reported in
-the manuscript:
+Scores on the sKwanda3D_V1 benchmark and zero-shot transfer:
 
 | Setting | Split | RMSE (m) | R² |
 |---|---|---|---|
@@ -40,8 +39,7 @@ the manuscript:
 | Rural, unseen during training | Northwest Kigali | | 0.72 |
 | Zero-shot transfer | Brisbane, Australia | | 0.668 |
 
-Canopy-mask scores at a 2 m threshold are computed by `evaluate` and reported
-in the manuscript against 15 retrained baselines.
+Canopy-mask scores at a 2 m threshold are computed by `evaluate` and  against 15 retrained baselines.
 
 ![Sparse and dense predictions from TreeFormer](https://github.com/user-attachments/assets/f2af0126-23eb-41ec-9a1f-579f2e2be4c3)
 
