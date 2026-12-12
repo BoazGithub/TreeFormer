@@ -38,8 +38,6 @@ a **feature disparity booster** that emphasises sharp changes in the response, a
 ---
 
 ## Architecture
-<img width="1201" height="405" alt="image" src="https://github.com/user-attachments/assets/49f3cdfb-f329-4f16-b7ab-07fda4e987bb" />
-
 ```mermaid
 graph TB
     A[Four-band tile<br/>RGB + NIR, 512 x 512] --> B[ResNet-34 local stream<br/>c1 to c5]
@@ -53,7 +51,7 @@ graph TB
     H --> I[Height map in metres]
     E --> J[Auxiliary head<br/>training only]
 ```
-
+<img width="1201" height="405" alt="image" src="https://github.com/user-attachments/assets/49f3cdfb-f329-4f16-b7ab-07fda4e987bb" />
 ### Core components
 
 <details>
