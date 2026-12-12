@@ -116,9 +116,9 @@ Pixels without a valid reference height are ignored by every term.
 
 | Dataset | Content | Role |
 |---|---|---|
-| **sKwanda3D_V1** | About 25,000 patches of 512 × 512 pixels at 0.5 m, covering about 72 km² around Kigali, Rwanda | Training, validation and in-domain testing |
-| **SW** | Urban test area | Held-out evaluation (TO CONFIRM split definition) |
-| **NW** | Rural test area | Held-out evaluation (TO CONFIRM split definition) |
+| **sKwanda3D_V1** | About 25k patches of 512 × 512 pixels at 0.5 m, covering about 72 km² around Kigali, Rwanda | Training, validation and in-domain testing |
+| **SW** | Urban test area | Held-out evaluation |
+| **NW** | Rural test area | Held-out evaluation |
 | **Brisbane** | Resampled from 8–10 m to 0.5 m | Zero-shot transfer |
 
 ### Dataset characteristics
