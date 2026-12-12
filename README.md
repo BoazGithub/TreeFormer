@@ -258,7 +258,7 @@ height = outputs["height"]                    # shape (1, 1, 512, 512), in metre
 
 **Figure 4. Study data.** (A) Study area with aerial imagery and reference canopy height products. (B) Multimodal characterization of sKwanda3D_V1.
 
-<img width="680" height="453" alt="image" src="https://github.com/user-attachments/assets/b0372b4b-e795-4a8e-a8fb-af7d6457d3fe" />
+<img width="680" height="553" alt="image" src="https://github.com/user-attachments/assets/b0372b4b-e795-4a8e-a8fb-af7d6457d3fe" />
 
 
 **Figure 5. Prediction progression** on South-West Kigali (A) and Brisbane (B): input imagery, reference CHM, feature maps and high off-ground feature response.
